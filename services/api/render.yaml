@@ -1,0 +1,32 @@
+services:
+  - type: web
+    name: polypulse-api
+    env: node
+    region: oregon
+    plan: starter
+    buildCommand: cd ../.. && pnpm install && pnpm build --filter=@polypulse/api
+    startCommand: cd services/api && node dist/index.js
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: API_PORT
+        value: 4000
+      - key: DATABASE_URL
+        fromDatabase:
+          name: polypulse-db
+          property: connectionString
+      - key: REDIS_URL
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: RPC_URL
+        sync: false
+      - key: CHAIN_ID
+        sync: false
+    healthCheckPath: /health
+
+databases:
+  - name: polypulse-db
+    plan: starter
+    databaseName: polypulse_market
+    user: polypulse

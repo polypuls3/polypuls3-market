@@ -1,0 +1,218 @@
+type User @entity {
+  id: ID! # Ethereum address
+  address: Bytes!
+  verificationStatus: VerificationStatus!
+  reputationScore: BigInt!
+  stakedAmount: BigInt!
+  tier: ReviewerTier!
+  createdAt: BigInt!
+  updatedAt: BigInt!
+
+  # Relations
+  positions: [Position!]! @derivedFrom(field: "user")
+  orders: [Order!]! @derivedFrom(field: "user")
+  reviews: [Review!]! @derivedFrom(field: "reviewer")
+  marketsCreated: [Market!]! @derivedFrom(field: "creator")
+  votes: [Vote!]! @derivedFrom(field: "voter")
+}
+
+enum VerificationStatus {
+  PENDING
+  VERIFIED
+  REJECTED
+  SUSPENDED
+}
+
+enum ReviewerTier {
+  BRONZE
+  SILVER
+  GOLD
+  PLATINUM
+}
+
+type Market @entity {
+  id: ID! # Market address
+  title: String!
+  description: String!
+  category: MarketCategory!
+  status: MarketStatus!
+  creator: User!
+  outcomeTokens: [OutcomeToken!]! @derivedFrom(field: "market")
+  totalLiquidity: BigInt!
+  requiredReviewerTier: ReviewerTier!
+  minStakeRequired: BigInt!
+  startTime: BigInt!
+  endTime: BigInt!
+  resolutionTime: BigInt
+  createdAt: BigInt!
+  updatedAt: BigInt!
+
+  # Relations
+  positions: [Position!]! @derivedFrom(field: "market")
+  orders: [Order!]! @derivedFrom(field: "market")
+  reviews: [Review!]! @derivedFrom(field: "market")
+}
+
+enum MarketCategory {
+  PRODUCT_FEEDBACK
+  SOFTWARE_TESTING
+  UX_REVIEW
+  SECURITY_AUDIT
+  PERFORMANCE_TESTING
+  OTHER
+}
+
+enum MarketStatus {
+  DRAFT
+  OPEN
+  CLOSED
+  RESOLVED
+  DISPUTED
+  CANCELLED
+}
+
+type OutcomeToken @entity {
+  id: ID! # Token address
+  market: Market!
+  name: String!
+  symbol: String!
+  totalSupply: BigInt!
+  currentPrice: BigInt!
+
+  # Relations
+  positions: [Position!]! @derivedFrom(field: "outcomeToken")
+  orders: [Order!]! @derivedFrom(field: "outcomeToken")
+}
+
+type Position @entity {
+  id: ID! # user address + market address + outcome token address
+  user: User!
+  market: Market!
+  outcomeToken: OutcomeToken!
+  shares: BigInt!
+  avgPrice: BigInt!
+  realizedPnL: BigInt!
+  unrealizedPnL: BigInt!
+  updatedAt: BigInt!
+}
+
+type Order @entity {
+  id: ID! # Transaction hash + log index
+  user: User!
+  market: Market!
+  outcomeToken: OutcomeToken!
+  type: OrderType!
+  amount: BigInt!
+  price: BigInt!
+  filled: BigInt!
+  status: OrderStatus!
+  createdAt: BigInt!
+  updatedAt: BigInt!
+}
+
+enum OrderType {
+  BUY
+  SELL
+}
+
+enum OrderStatus {
+  PENDING
+  FILLED
+  PARTIALLY_FILLED
+  CANCELLED
+  EXPIRED
+}
+
+type Review @entity {
+  id: ID! # Transaction hash + log index
+  market: Market!
+  reviewer: User!
+  content: String!
+  rating: Int!
+  submittedAt: BigInt!
+  verified: Boolean!
+}
+
+type ReputationEvent @entity {
+  id: ID! # Transaction hash + log index
+  user: User!
+  type: ReputationEventType!
+  points: BigInt!
+  market: Market
+  reason: String!
+  timestamp: BigInt!
+}
+
+enum ReputationEventType {
+  CORRECT_PREDICTION
+  INCORRECT_PREDICTION
+  MARKET_CREATION
+  REVIEW_SUBMISSION
+  STAKING_REWARD
+  PENALTY
+}
+
+type StakingPosition @entity {
+  id: ID! # User address + staking contract
+  user: User!
+  amount: BigInt!
+  stakedAt: BigInt!
+  unlockAt: BigInt
+  rewards: BigInt!
+}
+
+type Proposal @entity {
+  id: ID! # Proposal ID
+  proposer: User!
+  title: String!
+  description: String!
+  status: ProposalStatus!
+  votesFor: BigInt!
+  votesAgainst: BigInt!
+  votesAbstain: BigInt!
+  startBlock: BigInt!
+  endBlock: BigInt!
+  executionTime: BigInt
+  createdAt: BigInt!
+
+  # Relations
+  votes: [Vote!]! @derivedFrom(field: "proposal")
+}
+
+enum ProposalStatus {
+  DRAFT
+  ACTIVE
+  SUCCEEDED
+  DEFEATED
+  QUEUED
+  EXECUTED
+  CANCELLED
+}
+
+type Vote @entity {
+  id: ID! # Proposal ID + voter address
+  proposal: Proposal!
+  voter: User!
+  support: Boolean!
+  weight: BigInt!
+  reason: String
+  timestamp: BigInt!
+}
+
+type Token @entity {
+  id: ID! # Token address
+  name: String!
+  symbol: String!
+  decimals: Int!
+  totalSupply: BigInt!
+}
+
+# Statistics
+type GlobalStats @entity {
+  id: ID! # "global"
+  totalMarkets: BigInt!
+  totalUsers: BigInt!
+  totalVolume: BigInt!
+  totalValueLocked: BigInt!
+  updatedAt: BigInt!
+}

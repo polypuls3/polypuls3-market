@@ -1,0 +1,77 @@
+specVersion: 0.0.5
+schema:
+  file: ./schema.graphql
+dataSources:
+  # PULSE Token
+  - kind: ethereum/contract
+    name: PULSEToken
+    network: polygon-amoy
+    source:
+      address: "0x0000000000000000000000000000000000000000" # UPDATE AFTER DEPLOYMENT
+      abi: PULSEToken
+      startBlock: 0 # UPDATE AFTER DEPLOYMENT
+    mapping:
+      kind: ethereum/events
+      apiVersion: 0.0.7
+      language: wasm/assemblyscript
+      entities:
+        - Token
+        - User
+        - StakingPosition
+      abis:
+        - name: PULSEToken
+          file: ./abis/PULSEToken.json
+      eventHandlers:
+        - event: Transfer(indexed address,indexed address,uint256)
+          handler: handlePULSETransfer
+      file: ./src/pulse-token.ts
+
+  # PULSEG Token
+  - kind: ethereum/contract
+    name: PULSEGToken
+    network: polygon-amoy
+    source:
+      address: "0x0000000000000000000000000000000000000000" # UPDATE AFTER DEPLOYMENT
+      abi: PULSEGToken
+      startBlock: 0 # UPDATE AFTER DEPLOYMENT
+    mapping:
+      kind: ethereum/events
+      apiVersion: 0.0.7
+      language: wasm/assemblyscript
+      entities:
+        - Token
+        - User
+        - Vote
+      abis:
+        - name: PULSEGToken
+          file: ./abis/PULSEGToken.json
+      eventHandlers:
+        - event: Transfer(indexed address,indexed address,uint256)
+          handler: handlePULSEGTransfer
+        - event: DelegateChanged(indexed address,indexed address,indexed address)
+          handler: handleDelegateChanged
+        - event: DelegateVotesChanged(indexed address,uint256,uint256)
+          handler: handleDelegateVotesChanged
+      file: ./src/pulseg-token.ts
+
+# Uncomment when Market contracts are deployed
+# - kind: ethereum/contract
+#   name: MarketFactory
+#   network: polygon-amoy
+#   source:
+#     address: "0x0000000000000000000000000000000000000000"
+#     abi: MarketFactory
+#     startBlock: 0
+#   mapping:
+#     kind: ethereum/events
+#     apiVersion: 0.0.7
+#     language: wasm/assemblyscript
+#     entities:
+#       - Market
+#     abis:
+#       - name: MarketFactory
+#         file: ./abis/MarketFactory.json
+#     eventHandlers:
+#       - event: MarketCreated(indexed address,indexed address,string)
+#         handler: handleMarketCreated
+#     file: ./src/market-factory.ts

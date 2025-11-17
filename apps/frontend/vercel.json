@@ -1,0 +1,7 @@
+{
+  "buildCommand": "cd ../.. && pnpm build --filter=@polypulse/frontend",
+  "devCommand": "cd ../.. && pnpm dev --filter=@polypulse/frontend",
+  "installCommand": "cd ../.. && pnpm install",
+  "framework": "nextjs",
+  "outputDirectory": ".next"
+}

@@ -1,0 +1,22 @@
+{
+  "name": "@polypulse/indexer",
+  "version": "0.1.0",
+  "description": "Event indexer service",
+  "main": "dist/index.js",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "lint": "eslint src/",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@polypulse/shared": "workspace:*",
+    "@polypulse/types": "workspace:*",
+    "ethers": "^6.10.0"
+  },
+  "devDependencies": {
+    "tsx": "^4.7.0",
+    "typescript": "^5.3.3"
+  }
+}

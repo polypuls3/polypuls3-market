@@ -1,0 +1,51 @@
+{
+  "name": "@polypulse/monorepo",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Polypulse Market - A prediction market for verified reviewers and testers",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/polypuls3/polypuls3-market"
+  },
+  "engines": {
+    "node": ">=18.0.0",
+    "pnpm": ">=8.0.0"
+  },
+  "packageManager": "pnpm@8.15.0",
+  "scripts": {
+    "build": "pnpm -r --stream build",
+    "dev": "pnpm -r --parallel --stream dev",
+    "test": "pnpm -r --stream test",
+    "lint": "pnpm -r --stream lint",
+    "format": "prettier --write \"**/*.{ts,tsx,js,jsx,json,md,yml,yaml}\"",
+    "format:check": "prettier --check \"**/*.{ts,tsx,js,jsx,json,md,yml,yaml}\"",
+    "clean": "pnpm -r --parallel exec rm -rf dist build node_modules .turbo",
+    "typecheck": "pnpm -r --stream typecheck",
+    "changeset": "changeset",
+    "version-packages": "changeset version",
+    "release": "pnpm build && changeset publish"
+  },
+  "devDependencies": {
+    "@changesets/cli": "^2.27.1",
+    "@types/node": "^20.11.0",
+    "@typescript-eslint/eslint-plugin": "^6.19.0",
+    "@typescript-eslint/parser": "^6.19.0",
+    "eslint": "^8.56.0",
+    "eslint-config-prettier": "^9.1.0",
+    "prettier": "^3.2.4",
+    "turbo": "^1.12.0",
+    "typescript": "^5.3.3"
+  },
+  "keywords": [
+    "polypulse",
+    "prediction-market",
+    "blockchain",
+    "ethereum",
+    "monorepo",
+    "reviewers",
+    "testers",
+    "feedback"
+  ],
+  "author": "Polypulse Team",
+  "license": "MIT"
+}

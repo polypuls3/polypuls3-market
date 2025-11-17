@@ -1,0 +1,9 @@
+packages:
+  # Applications
+  - 'apps/*'
+
+  # Packages/Libraries
+  - 'packages/*'
+
+  # Services
+  - 'services/*'

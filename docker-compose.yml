@@ -1,0 +1,98 @@
+version: '3.8'
+
+services:
+  # PostgreSQL Database
+  postgres:
+    image: postgres:16-alpine
+    container_name: polypulse-postgres
+    environment:
+      POSTGRES_USER: polypulse
+      POSTGRES_PASSWORD: polypulse_dev_password
+      POSTGRES_DB: polypulse_market
+    ports:
+      - '5432:5432'
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U polypulse']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Redis Cache
+  redis:
+    image: redis:7-alpine
+    container_name: polypulse-redis
+    ports:
+      - '6379:6379'
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Local Ethereum Node (Hardhat)
+  hardhat-node:
+    build:
+      context: ./packages/contracts
+      dockerfile: Dockerfile.hardhat
+    container_name: polypulse-hardhat
+    ports:
+      - '8545:8545'
+    command: npx hardhat node
+    volumes:
+      - ./packages/contracts:/app
+      - /app/node_modules
+
+  # Graph Node for local subgraph development
+  graph-node:
+    image: graphprotocol/graph-node:latest
+    container_name: polypulse-graph-node
+    ports:
+      - '8000:8000'
+      - '8001:8001'
+      - '8020:8020'
+      - '8030:8030'
+      - '8040:8040'
+    depends_on:
+      - postgres
+      - hardhat-node
+    environment:
+      postgres_host: postgres
+      postgres_user: polypulse
+      postgres_pass: polypulse_dev_password
+      postgres_db: polypulse_market
+      ipfs: 'https://ipfs.network.thegraph.com'
+      ethereum: 'localhost:http://hardhat-node:8545'
+      GRAPH_LOG: info
+
+  # IPFS for metadata storage
+  ipfs:
+    image: ipfs/kubo:latest
+    container_name: polypulse-ipfs
+    ports:
+      - '5001:5001'
+      - '8080:8080'
+    volumes:
+      - ipfs_data:/data/ipfs
+
+  # Mailhog for email testing
+  mailhog:
+    image: mailhog/mailhog:latest
+    container_name: polypulse-mailhog
+    ports:
+      - '1025:1025' # SMTP
+      - '8025:8025' # Web UI
+    logging:
+      driver: 'none'
+
+volumes:
+  postgres_data:
+  redis_data:
+  ipfs_data:
+
+networks:
+  default:
+    name: polypulse-network
